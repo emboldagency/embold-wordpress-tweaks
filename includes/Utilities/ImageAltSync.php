@@ -154,11 +154,75 @@ class ImageAltSync {
 	}
 
 	/**
+	 * Whether $current should become $new, given $force. The single
+	 * decision point shared by the actual patch (patchImgAlt()) and the
+	 * read-only plannedChanges() report, so the two can never disagree
+	 * about what would change.
+	 *
+	 * Without $force: only fills a blank $current. With $force: also
+	 * overwrites a non-blank $current that differs from $new.
+	 */
+	public static function wouldChange( string $current, string $new, bool $force ): bool {
+		if ( $current === $new ) {
+			return false;
+		}
+
+		if ( $current !== '' && ! $force ) {
+			return false;
+		}
+
+		return $new !== '';
+	}
+
+	/**
+	 * Every pending change across all attachments with Alt Text set — what
+	 * `syncAttachment()`/the CLI's default run would do, without touching
+	 * anything. One row per post whose current alt would change, reporting
+	 * the first core/image instance of that attachment found in the post
+	 * (same one-instance-per-post caveat as currentAltForPost()).
+	 *
+	 * @return array<int, array{post: \WP_Post, attachment_id: int, current_alt: string, new_alt: string}>
+	 */
+	public static function plannedChanges( bool $force = false ): array {
+		$attachment_ids = get_posts(
+			[
+				'post_type'      => 'attachment',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-off maintenance/reporting command, not a hot path.
+				'meta_key'       => '_wp_attachment_image_alt',
+				'meta_compare'   => 'EXISTS',
+			]
+		);
+
+		$changes = [];
+
+		foreach ( $attachment_ids as $attachment_id ) {
+			$attachment_id = (int) $attachment_id;
+			$new_alt       = (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+
+			foreach ( self::postsReferencing( $attachment_id ) as $post ) {
+				$current_alt = self::currentAltForPost( $post, $attachment_id );
+
+				if ( $current_alt === null || ! self::wouldChange( $current_alt, $new_alt, $force ) ) {
+					continue;
+				}
+
+				$changes[] = [
+					'post'          => $post,
+					'attachment_id' => $attachment_id,
+					'current_alt'   => $current_alt,
+					'new_alt'       => $new_alt,
+				];
+			}
+		}
+
+		return $changes;
+	}
+
+	/**
 	 * Set the `<img>` tag's alt attribute, returning the updated HTML, or
 	 * null if there's no `<img>` tag or nothing needs to change.
-	 *
-	 * Without $force: only fills a blank alt. With $force: also overwrites
-	 * a non-blank alt that differs from $alt.
 	 */
 	private static function patchImgAlt( string $html, string $alt, bool $force ): ?string {
 		$processor = new \WP_HTML_Tag_Processor( $html );
@@ -169,15 +233,7 @@ class ImageAltSync {
 
 		$current = (string) $processor->get_attribute( 'alt' );
 
-		if ( $current === $alt ) {
-			return null;
-		}
-
-		if ( $current !== '' && ! $force ) {
-			return null;
-		}
-
-		if ( $alt === '' ) {
+		if ( ! self::wouldChange( $current, $alt, $force ) ) {
 			return null;
 		}
 
