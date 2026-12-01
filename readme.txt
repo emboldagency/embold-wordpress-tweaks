@@ -58,6 +58,9 @@ For a complete list of all available constants (including SMTP settings, securit
 
 == Changelog ==
 
+= Unreleased =
+* Add `--format=<table|csv|json|yaml|count>` to `wp embold sync-image-alt`: lists every post that would change instead of just a summary count, with its title, edit link, attachment, and current vs. new alt text. Always preview-only regardless of `--dry-run` — review before trusting a run against real content, especially with `--force`.
+
 = 1.13.0 =
 * Add "Image Alt Text Sync" feature: the Image block is static — it bakes `alt` text into post content at insert time and never re-reads the attachment's Alt Text afterward, so editing Alt Text in the Media Library never reaches existing content on its own. Adds a "Used in" table to the image attachment editor and the Media Library's Attachment Details panel, listing every post embedding that image with its current alt text, each with its own checkbox to sync it to the attachment's alt text on save — pre-checked where currently blank, left for you to decide where text is already set. Deliberately manual and human-reviewed rather than automatic: a blank alt can be an editor's intentional choice for a decorative image, and nothing can tell that apart from an alt nobody ever set. On by default; toggle via the settings page or the EMBOLD_SYNC_IMAGE_ALT_TEXT constant.
 * Add `wp embold sync-image-alt` WP-CLI command for a bulk retroactive fix across a whole site, independent of the feature toggle above. Supports `--dry-run` to preview and `--force` to also overwrite non-blank alt text that differs from the attachment.
