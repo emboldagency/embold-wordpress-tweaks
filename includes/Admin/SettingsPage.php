@@ -401,6 +401,11 @@ class SettingsPage {
 								'const' => 'EMBOLD_HIGHLIGHT_HTML_BLOCKS',
 								'desc'  => __( 'Outlines and labels Custom HTML blocks in the block editor, so embed code made only of script tags no longer looks like an empty block.', 'embold-wordpress-tweaks' ),
 							],
+							'sync_image_alt_text'   => [
+								'label' => __( 'Image Alt Text Sync', 'embold-wordpress-tweaks' ),
+								'const' => 'EMBOLD_SYNC_IMAGE_ALT_TEXT',
+								'desc'  => __( 'Adds a "Used in" table to the image attachment editor and the Media Library\'s Attachment Details panel, listing every post embedding that image with its current alt text and a per-post checkbox to sync it to the attachment on save (pre-checked where blank, left unchecked where already set). The Image block only reads Alt Text at insert time, so edits in the Media Library otherwise never reach existing content. Nothing changes without an explicit, per-post checkbox. <code>wp embold sync-image-alt</code> is always available regardless of this setting, for a bulk retroactive fix.', 'embold-wordpress-tweaks' ),
+							],
 							'enable_slug_column'    => [
 								'label' => __( 'Slug Column', 'embold-wordpress-tweaks' ),
 								'const' => 'EMBOLD_ENABLE_SLUG_COLUMN',
@@ -495,7 +500,7 @@ class SettingsPage {
 						'title'  => __( 'Debug Log', 'embold-wordpress-tweaks' ),
 						'desc'   => __( 'Keep debug.log readable.', 'embold-wordpress-tweaks' ),
 						'fields' => [
-							'suppress_notices'              => [
+							'suppress_notices' => [
 								'label'        => __( 'Debug Notices', 'embold-wordpress-tweaks' ),
 								'const'        => 'EMBOLD_SUPPRESS_LOGS',
 								'legacy_const' => 'WPH_SUPPRESS_TEXTDOMAIN_NOTICES',
@@ -626,11 +631,11 @@ class SettingsPage {
 	}
 
 	public function renderTextField( $args ): void {
-		$key           = $args['key'];
-		$type          = $args['type'] ?? 'text';
-		$desc          = $args['desc'] ?? '';
-		$default       = $args['default'] ?? '';
-		$const         = $args['const'] ?? null;
+		$key     = $args['key'];
+		$type    = $args['type'] ?? 'text';
+		$desc    = $args['desc'] ?? '';
+		$default = $args['default'] ?? '';
+		$const   = $args['const'] ?? null;
 
 		$opts = $this->getOptions();
 
@@ -685,9 +690,9 @@ class SettingsPage {
 	}
 
 	public function renderTextareaField( $args ): void {
-		$key       = $args['key'];
-		$const     = $args['const'] ?? null;
-		$desc      = $args['desc'] ?? '';
+		$key   = $args['key'];
+		$const = $args['const'] ?? null;
+		$desc  = $args['desc'] ?? '';
 
 		$opts = $this->getOptions();
 
@@ -1203,6 +1208,7 @@ class SettingsPage {
 			'disable_acf_escaping'          => true,
 			'remove_howdy'                  => true,
 			'highlight_html_blocks'         => true,
+			'sync_image_alt_text'           => true,
 			'enable_duplicate_post'         => true,
 			'suppress_notices'              => true,
 			'suppress_notice_extra_strings' => '',

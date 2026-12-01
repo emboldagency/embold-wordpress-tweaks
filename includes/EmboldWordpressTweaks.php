@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Admin\ImageAltSyncAttachmentFields;
 use App\Utilities\Environment;
 use PHPMailer\PHPMailer\PHPMailer;
 
@@ -1085,6 +1086,24 @@ class EmboldWordpressTweaks {
 				$this->disableConflictingMailPlugins();
 				break;
 		}
+	}
+
+	/**
+	 * Show where an image attachment is used, and let an editor opt in to
+	 * filling in blank core/image block alt text on those posts. See
+	 * App\Admin\ImageAltSyncAttachmentFields for why this is a manual,
+	 * reviewed action rather than an automatic background hook.
+	 */
+	public function syncImageAltText() {
+		if ( ! $this->isFeatureEnabled( 'sync_image_alt_text', 'EMBOLD_SYNC_IMAGE_ALT_TEXT', true ) ) {
+			return;
+		}
+
+		if ( ! is_admin() ) {
+			return;
+		}
+
+		( new ImageAltSyncAttachmentFields() )->register();
 	}
 
 	private function disableConflictingMailPlugins() {
