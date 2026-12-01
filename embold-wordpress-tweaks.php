@@ -4,7 +4,7 @@
  * Plugin Name:        emBold WordPress Tweaks
  * Plugin URI:         https://embold.com
  * Description:        A collection of our common tweaks and upgrades to WordPress.
- * Version:            1.12.1
+ * Version:            1.13.0
  * Author:             emBold
  * Author URI:         https://embold.com/
  * Primary Branch:     master
@@ -18,8 +18,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Include plugin classes
 require_once plugin_dir_path( __FILE__ ) . 'includes/EmboldWordpressTweaks.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/Utilities/Environment.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/Utilities/ImageAltSync.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/Services/DisableMailService.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/Admin/SettingsPage.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/Admin/ImageAltSyncAttachmentFields.php';
+
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/Cli/ImageAltSyncCommand.php';
+}
 
 require 'plugin-update-checker/plugin-update-checker.php';
 
@@ -103,6 +109,9 @@ function embold_wordpress_tweaks_init() {
 
 	// Send Gravity Forms notifications inline outside production
 	$plugin->forceSyncGravityFormsNotifications();
+
+	// Fill in blank core/image block alt text from the attachment
+	$plugin->syncImageAltText();
 
 	// Register mail control service
 	$mailService = new DisableMailService();

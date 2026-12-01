@@ -3,7 +3,7 @@ Contributors: itsjsutxan, emboldtyler
 Tags: tweaks, improvements
 Requires at least: 6.0
 Tested up to: 6.9.0
-Stable tag: 1.12.1
+Stable tag: 1.13.0
 Requires PHP: 7.4
 
 A collection of our common tweaks and upgrades to WordPress.
@@ -32,6 +32,7 @@ There are common changes we normally have to make in every generic WordPress web
 15. Removes the RSS/Atom feed link tags from the page head.
 16. Removes WP REST API metadata (discovery link tag and HTTP header) from the page head without disabling the REST API.
 17. Disables automatic oEmbed embedding (YouTube, Tweets, etc.) when pasting a URL into post content. Off by default.
+18. Adds a "Used in" list and an opt-in checkbox to the image attachment editor (and Media Library modal) to fill in blank Image block alt text from the attachment's Alt Text, on the posts shown. A WP-CLI command for a bulk retroactive fix is also available.
 
 
 ## Strict requirements
@@ -56,6 +57,10 @@ This plugin uses constants in wp-config.php to control behavior across environme
 For a complete list of all available constants (including SMTP settings, security toggles, and performance options), please refer to the [GitHub Repository](https://github.com/emboldagency/embold-wordpress-tweaks).
 
 == Changelog ==
+
+= 1.13.0 =
+* Add "Image Alt Text Sync" feature: the Image block is static — it bakes `alt` text into post content at insert time and never re-reads the attachment's Alt Text afterward, so editing Alt Text in the Media Library never reaches existing content on its own. Adds a "Used in" table to the image attachment editor and the Media Library's Attachment Details panel, listing every post embedding that image with its current alt text, each with its own checkbox to sync it to the attachment's alt text on save — pre-checked where currently blank, left for you to decide where text is already set. Deliberately manual and human-reviewed rather than automatic: a blank alt can be an editor's intentional choice for a decorative image, and nothing can tell that apart from an alt nobody ever set. On by default; toggle via the settings page or the EMBOLD_SYNC_IMAGE_ALT_TEXT constant.
+* Add `wp embold sync-image-alt` WP-CLI command for a bulk retroactive fix across a whole site, independent of the feature toggle above. Supports `--dry-run` to preview and `--force` to also overwrite non-blank alt text that differs from the attachment.
 
 = 1.12.1 =
 * Fix: the first save of Elevated Admin Emails is no longer lost when WP Haven Connect is active. On a site whose settings had never been saved (or after a reset), the emails only stuck on the second save.
